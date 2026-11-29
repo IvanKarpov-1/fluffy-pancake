@@ -3,9 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "node scripts/generate-env.mjs",
     "start": "ng serve",
+    "prebuild": "node scripts/generate-env.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "pretest": "node scripts/generate-env.mjs",
     "test": "ng test",
     "serve:ssr:fluffy-pancake-web": "node dist/fluffy-pancake-web/server/server.mjs"
   },
@@ -20,8 +23,11 @@
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.0",
+    "@primeuix/themes": "^3.1.1",
     "express": "^5.1.0",
+    "primeng": "^22.1.6",
     "rxjs": "~7.8.0",
+    "tailwindcss-primeui": "^0.6.1",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

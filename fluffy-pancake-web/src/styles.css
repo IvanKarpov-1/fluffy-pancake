@@ -1,3 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import "tailwindcss-primeui";
+
+@utility content-side-margin {
+  margin-inline: calc(var(--spacing) * 30);
+}

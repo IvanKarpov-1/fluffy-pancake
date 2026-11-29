@@ -1,4 +1,4 @@
-using FluffyPancake.Domain.Abstractions;
+using FluffyPancake.Application.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace FluffyPancake.Infrastructure.Persistence;

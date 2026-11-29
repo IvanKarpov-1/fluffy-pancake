@@ -1,4 +1,4 @@
-namespace FluffyPancake.Domain.Abstractions;
+namespace FluffyPancake.Application.Abstractions;
 
 public interface IUnitOfWork
 {

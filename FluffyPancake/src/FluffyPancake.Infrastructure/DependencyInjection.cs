@@ -1,5 +1,9 @@
-using FluffyPancake.Domain.Abstractions;
+using FluffyPancake.Application.Abstractions;
+using FluffyPancake.Application.Abstractions.Auth;
+using FluffyPancake.Domain.Entities.Identity;
+using FluffyPancake.Infrastructure.Auth;
 using FluffyPancake.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +20,26 @@ public static class DependencyInjection
 
         services.AddScoped<DbConnectionAccessor>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.Password.RequiredLength = 8;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireDigit = true;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        services.AddOptionsWithValidateOnStart<JwtOptions>()
+            .BindConfiguration(JwtOptions.Section)
+            .ValidateDataAnnotations();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<ITokenService, TokenService>();
 
         return services;
     }
