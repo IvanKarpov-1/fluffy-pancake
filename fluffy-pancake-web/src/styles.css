@@ -1,8 +1,56 @@
-/* You can add global styles to this file, and also import other style files */
+@layer theme, base, primeng, components, utilities;
 
 @import 'tailwindcss';
 @import "tailwindcss-primeui";
 
 @utility content-side-margin {
   margin-inline: calc(var(--spacing) * 30);
+}
+
+@layer components {
+  .nav-link {
+    position: relative;
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    gap: var(--p-menubar-item-gap);
+    padding: var(--p-menubar-item-padding);
+    font-size: var(--nav-font-size, var(--text-xl));
+    line-height: var(--nav-line-height, var(--text-xl--line-height));
+    color: var(--p-text-color);
+    text-decoration: none;
+    background: transparent;
+    border-radius: 0;
+    transition: border-color 0.2s;
+  }
+
+  .nav-link.active:before,
+  .nav-link.p-menubar-item-link-active:before {
+    content: '[';
+    position: absolute;
+    translate: -1rem -0.1rem;
+  }
+
+  .nav-link.active:after,
+  .nav-link.p-menubar-item-link-active:after {
+    content: ']';
+    position: absolute;
+    right: 0;
+    translate: 0.4rem -0.1rem;
+  }
+
+  .nav-sm {
+    --nav-font-size: var(--text-sm);
+    --nav-line-height: var(--text-sm--line-height);
+  }
+
+  .nav-sm .nav-link.active:before,
+  .nav-sm .nav-link.p-menubar-item-link-active:before {
+    translate: -0.8rem -0.05rem;
+  }
+
+  .nav-sm .nav-link.active:after,
+  .nav-sm .nav-link.p-menubar-item-link-active:after {
+    translate: 0.2rem -0.05rem;
+  }
 }

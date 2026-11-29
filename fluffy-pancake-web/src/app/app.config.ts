@@ -5,8 +5,8 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/auth/auth-interceptor';
 import { providePrimeNG } from 'primeng/config';
-import Aura from '@primeuix/themes/aura';
 import { LICENSE_KEY } from './env.generated';
+import { preset } from './primeNg.preset';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -17,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     providePrimeNG({
       license: LICENSE_KEY,
       theme: {
-        preset: Aura,
+        preset: preset,
         options: {
           cssLayer: {
             name: 'primeng',

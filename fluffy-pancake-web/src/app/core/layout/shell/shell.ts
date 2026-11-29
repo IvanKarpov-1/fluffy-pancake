@@ -1,35 +1,57 @@
-import { Component, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { ButtonDirective } from 'primeng/button';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Menubar, MenubarPassThrough } from 'primeng/menubar';
 import { MenuItem } from 'primeng/api';
 
 @Component({
   imports: [
     RouterOutlet,
-    Menubar
+    Menubar,
+    RouterLink,
+    RouterLinkActive
   ],
   selector: 'app-shell',
   templateUrl: './shell.html',
 })
 export class Shell {
-  protected items: MenuItem[] = [
+  protected mainItems: MenuItem[] = [
     {
-      label: 'Photographs',
+      label: '/photographs',
       routerLink: 'photographs',
     },
     {
-      label: 'Work',
+      label: '/work',
       routerLink: 'work',
+    },
+    {
+      label: '/about',
+      routerLink: 'about',
     }
   ];
 
+  protected footerItems: MenuItem[] = [
+    {
+      label: '/rrs',
+      routerLink: 'rrs'
+    },
+    {
+      label: '/changelog',
+      routerLink: 'changelog'
+    },
+  ]
+
   protected menuBarPt: MenubarPassThrough = {
     root: {
-      class: 'border-0 p-0'
+      class: 'border-0 p-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
     },
-    itemLabel: {
-      class: 'text-xl'
+    start: {
+      class: 'justify-self-start'
+    },
+    end: {
+      class: 'justify-self-end'
+    },
+    itemLink: {
+      class: 'nav-link'
     },
   }
 }
