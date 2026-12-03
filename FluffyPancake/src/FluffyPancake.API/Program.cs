@@ -6,6 +6,7 @@ using FluffyPancake.API.Endpoints.Auth;
 using FluffyPancake.Application;
 using FluffyPancake.Infrastructure;
 using FluffyPancake.Infrastructure.Auth;
+using FluffyPancake.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -53,6 +54,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+await app.Services.SeedIdentityAsync();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
