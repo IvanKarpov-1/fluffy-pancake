@@ -6,11 +6,15 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { createProxyMiddleware } from 'http-proxy-middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
+const apiUrl = process.env['API_URL'] ?? 'http://localhost:5065';
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+app.use(createProxyMiddleware({ target: apiUrl, pathFilter: '/api', changeOrigin: true }));
 
 /**
  * Example Express Rest API endpoints can be defined here.
