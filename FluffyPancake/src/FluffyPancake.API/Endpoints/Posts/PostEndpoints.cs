@@ -43,6 +43,10 @@ public static class PostEndpoints
     {
         var kind = group.MapGroup(segment);
 
+        // ASP0034: the validation source generator can't see through the generic TRequest/TService,
+        // so it skips them. Intended: requests carry no validation attributes; PostService validates
+        // every request (ValidateShared + Validate) before anything is written.
+#pragma warning disable ASP0034
         kind.MapPost("/", async Task<Results<Ok<PostResponse>, ProblemHttpResult>> (
                     TRequest request, TService service, CancellationToken ct)
                 => (await service.CreateAsync(request, ct)).ToHttp())
@@ -58,6 +62,7 @@ public static class PostEndpoints
                     int number, TService service, CancellationToken ct)
                 => (await service.DeleteAsync(number, ct)).ToHttp())
             .ProducesProblem(StatusCodes.Status404NotFound);
+#pragma warning restore ASP0034
     }
 
     private static async Task<Results<Ok<IReadOnlyList<PostResponse>>, ProblemHttpResult>> GetFeed(

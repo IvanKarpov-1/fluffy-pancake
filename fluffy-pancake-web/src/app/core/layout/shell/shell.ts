@@ -33,8 +33,8 @@ export class Shell {
 
   protected footerItems: MenuItem[] = [
     {
-      label: '/rrs',
-      routerLink: 'rrs'
+      label: '/rss',
+      routerLink: 'rss'
     },
     {
       label: '/changelog',

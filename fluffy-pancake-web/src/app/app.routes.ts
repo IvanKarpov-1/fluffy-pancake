@@ -24,7 +24,7 @@ export const routes: Routes = [
       { path: 'photographs', component: NotFound },
       { path: 'work', component: NotFound },
       { path: 'about', component: NotFound },
-      { path: 'rrs', component: NotFound },
+      { path: 'rss', component: NotFound },
       { path: 'changelog', component: NotFound },
     ]
   },
