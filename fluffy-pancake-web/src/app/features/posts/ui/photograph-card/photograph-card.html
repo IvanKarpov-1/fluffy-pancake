@@ -1,0 +1,13 @@
+<figure class="flex flex-col gap-2">
+  <img [ngSrc]="post().imagePath" [alt]="post().title" loading="lazy" class="w-full object-cover" fill=""/>
+  <figcaption class="flex items-baseline gap-3 text-sm">
+    <code class="opacity-70">#{{ post().number }}</code>
+    <span class="font-semibold">{{ post().title }}</span>
+    @if (post().location; as location) {
+      <span class="opacity-70">{{ location }}</span>
+    }
+    @if (post().takenAt; as takenAt) {
+      <time class="opacity-70" [attr.datetime]="takenAt">{{ takenAt | date: 'mediumDate' }}</time>
+    }
+  </figcaption>
+</figure>

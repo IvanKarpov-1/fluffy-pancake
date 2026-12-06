@@ -7,9 +7,4 @@
         <LangVersion>15</LangVersion>
     </PropertyGroup>
 
-    <ItemGroup>
-      <Folder Include="Common\Enums\" />
-      <Folder Include="Entities\Identity\" />
-    </ItemGroup>
-
 </Project>

@@ -1,0 +1,16 @@
+<article class="flex flex-col gap-1.5">
+  <div class="h-14 bg-fuchsia-50 p-2.5">
+    @if (post().description; as description) {
+      <p>{{ description }}</p>
+    }
+  </div>
+  <header class="flex items-baseline gap-3 text-sm">
+    <code>{{ post().number }}</code>
+    <code>{{ post().kind }}</code>
+  </header>
+  <h3 class="text-lg font-semibold">{{ post().title }}</h3>
+  <div class="flex items-baseline gap-3 text-sm">
+    <time [attr.datetime]="post().createdAt">{{ post().createdAt | date: 'mediumDate' }}</time>
+    <span>{{ post().readingTimeMinutes }} min read</span>
+  </div>
+</article>

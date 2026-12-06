@@ -2,13 +2,15 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Menubar, MenubarPassThrough } from 'primeng/menubar';
 import { MenuItem } from 'primeng/api';
+import { ScrollTop } from 'primeng/scrolltop';
 
 @Component({
   imports: [
     RouterOutlet,
     Menubar,
     RouterLink,
-    RouterLinkActive
+    RouterLinkActive,
+    ScrollTop
   ],
   selector: 'app-shell',
   templateUrl: './shell.html',

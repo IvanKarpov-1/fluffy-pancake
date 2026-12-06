@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const store = inject(AuthStore)
   const router = inject(Router);
-  const token = store.token;
+  const token = store.token();
 
   const authReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 

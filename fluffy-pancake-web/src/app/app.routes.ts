@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Shell } from './core/layout/shell/shell';
 import { NotFound } from './core/layout/not-found/not-found';
+import { Home } from './features/home/home';
 
 export const routes: Routes = [
   {
@@ -11,6 +12,14 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: Home,
+        data: {
+          reuse: true,
+        }
+      },
       { path: 'not-found', component: NotFound },
       { path: 'photographs', component: NotFound },
       { path: 'work', component: NotFound },

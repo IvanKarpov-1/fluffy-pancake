@@ -3,18 +3,22 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using FluffyPancake.API.Endpoints.Auth;
+using FluffyPancake.API.Endpoints.Posts;
 using FluffyPancake.Application;
+using FluffyPancake.Application.Abstractions.Auth;
 using FluffyPancake.Infrastructure;
 using FluffyPancake.Infrastructure.Auth;
 using FluffyPancake.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddValidation();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication(builder.Configuration);
@@ -36,7 +40,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(PostEndpoints.AdminPolicy, policy => policy.RequireRole(Roles.Admin));
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -63,6 +68,7 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
@@ -73,5 +79,6 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.RegisterAuthEndpoints();
+app.RegisterPostEndpoints();
 
 app.Run();

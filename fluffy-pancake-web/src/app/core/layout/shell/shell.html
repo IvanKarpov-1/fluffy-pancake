@@ -1,5 +1,7 @@
 <div class="flex flex-col min-h-screen">
-  <p-menubar [model]="mainItems" [pt]="menuBarPt" class="content-side-margin py-3 px-10 border-b-3 border-b-mauve-300 rounded-none flex-none">
+
+  <div class="flex-none py-3  border-b-3 border-b-mauve-300 rounded-none">
+  <p-menubar [model]="mainItems" [pt]="menuBarPt" class="content-side-margin">
     <ng-template #start>
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">/ivan-karpov</a>
     </ng-template>
@@ -8,20 +10,23 @@
       <code>Some code</code>
     </ng-template>
   </p-menubar>
+  </div>
 
   <div class="grow">
     <router-outlet></router-outlet>
   </div>
 
-  <div class="flex-none border-t-mauve-300 border-t-2 py-3 ">
+  <div class="flex-none border-t-mauve-300 border-t-2 py-3">
     <p-menubar [model]="footerItems" [pt]="menuBarPt" class="nav-sm content-side-margin">
       <ng-template #start>
         <span>Copyright</span>
       </ng-template>
 
       <ng-template #end>
-        <code>v0.1.0</code>
+        <code>v0.1.0.1</code>
       </ng-template>
     </p-menubar>
   </div>
+
+  <p-scrolltop behavior="smooth" />
 </div>

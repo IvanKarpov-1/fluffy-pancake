@@ -1,0 +1,28 @@
+@let list = visiblePosts();
+
+<div>
+  <div class="flex justify-between mb-6">
+    <h2 class="text-2xl">Frames</h2>
+    <div>
+      <p-selectbutton [options]="kindOptions" [allowEmpty]="false" [(ngModel)]="kind"></p-selectbutton>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4 gap-4">
+    @if (posts.error()) {
+
+    } @else if (list) {
+
+      @for (post of list; track post.id) {
+        <app-post-card [post]="post"/>
+      } @empty {
+
+      }
+
+    } @else {
+      @for (_ of placeholders; track $index) {
+        <app-placeholder-card></app-placeholder-card>
+      }
+    }
+  </div>
+</div>

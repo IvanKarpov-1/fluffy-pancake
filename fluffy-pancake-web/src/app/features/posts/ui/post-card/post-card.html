@@ -1,0 +1,9 @@
+@let p = post();
+@switch (p.kind) {
+  @case ('writing') {
+    <app-writing-card [post]="p" />
+  }
+  @case ('photograph') {
+    <app-photograph-card [post]="p" />
+  }
+}

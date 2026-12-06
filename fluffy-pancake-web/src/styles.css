@@ -4,7 +4,12 @@
 @import "tailwindcss-primeui";
 
 @utility content-side-margin {
-  margin-inline: calc(var(--spacing) * 30);
+  margin-inline: calc(var(--spacing) * 70);
+}
+
+@utility content-section {
+  padding-inline: calc(var(--spacing) * 70);
+  padding-block: calc(var(--spacing) * 10);
 }
 
 @layer components {
@@ -15,8 +20,8 @@
     align-items: center;
     gap: var(--p-menubar-item-gap);
     padding: var(--p-menubar-item-padding);
-    font-size: var(--nav-font-size, var(--text-xl));
-    line-height: var(--nav-line-height, var(--text-xl--line-height));
+    font-size: var(--nav-font-size, var(--text-lg));
+    line-height: var(--nav-line-height, var(--text-lg--line-height));
     color: var(--p-text-color);
     text-decoration: none;
     background: transparent;

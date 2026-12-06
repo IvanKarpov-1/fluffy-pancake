@@ -1,8 +1,12 @@
 using FluffyPancake.Application.Abstractions;
 using FluffyPancake.Application.Abstractions.Auth;
+using FluffyPancake.Application.Abstractions.Files;
+using FluffyPancake.Application.Abstractions.Posts;
 using FluffyPancake.Domain.Entities.Identity;
 using FluffyPancake.Infrastructure.Auth;
 using FluffyPancake.Infrastructure.Persistence;
+using FluffyPancake.Infrastructure.Persistence.Queries;
+using FluffyPancake.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,6 +24,10 @@ public static class DependencyInjection
 
         services.AddScoped<DbConnectionAccessor>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<IPostRepository, PostRepository>();
+        services.AddScoped<IPostQueries, PostQueries>();
+        services.AddScoped<IFileRepository, FileRepository>();
 
         services.AddIdentityCore<ApplicationUser>(options =>
             {
