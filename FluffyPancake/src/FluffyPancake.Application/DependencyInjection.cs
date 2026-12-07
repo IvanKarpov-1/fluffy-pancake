@@ -1,4 +1,5 @@
 using FluffyPancake.Application.Features.Auth;
+using FluffyPancake.Application.Features.Files;
 using FluffyPancake.Application.Features.Posts;
 using FluffyPancake.Application.Features.Posts.PostPhotograph;
 using FluffyPancake.Application.Features.Posts.PostWriting;
@@ -16,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<IPostFeedService, PostFeedService>();
         services.AddScoped<PostWritingService>();
         services.AddScoped<PostPhotographService>();
+
+        services.AddScoped<IFileService, FileService>();
 
         return services;
     }

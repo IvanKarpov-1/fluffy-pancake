@@ -2,14 +2,18 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
+using FluffyPancake.API.Authorization;
 using FluffyPancake.API.Endpoints.Auth;
+using FluffyPancake.API.Endpoints.Files;
 using FluffyPancake.API.Endpoints.Posts;
 using FluffyPancake.Application;
 using FluffyPancake.Application.Abstractions.Auth;
 using FluffyPancake.Infrastructure;
 using FluffyPancake.Infrastructure.Auth;
+using FluffyPancake.Infrastructure.Files;
 using FluffyPancake.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -41,7 +45,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(PostEndpoints.AdminPolicy, policy => policy.RequireRole(Roles.Admin));
+    .AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin));
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -73,6 +77,18 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Uploaded files. Names are GUIDs and never change, so browsers may cache them for a year.
+var fileStorage = app.Services.GetRequiredService<IOptions<FileStorageOptions>>().Value;
+var mediaRoot = Path.GetFullPath(fileStorage.RootPath);
+Directory.CreateDirectory(mediaRoot);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mediaRoot),
+    RequestPath = fileStorage.PublicBaseUrl.TrimEnd('/'),
+    OnPrepareResponse = ctx =>
+        ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -80,5 +96,6 @@ app.UseRateLimiter();
 
 app.RegisterAuthEndpoints();
 app.RegisterPostEndpoints();
+app.RegisterFileEndpoints();
 
 app.Run();

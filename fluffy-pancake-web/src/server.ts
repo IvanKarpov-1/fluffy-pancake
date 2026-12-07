@@ -14,7 +14,7 @@ const apiUrl = process.env['API_URL'] ?? 'http://localhost:5065';
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-app.use(createProxyMiddleware({ target: apiUrl, pathFilter: '/api', changeOrigin: true }));
+app.use(createProxyMiddleware({ target: apiUrl, pathFilter: ['/api', '/media'], changeOrigin: true }));
 
 /**
  * Example Express Rest API endpoints can be defined here.

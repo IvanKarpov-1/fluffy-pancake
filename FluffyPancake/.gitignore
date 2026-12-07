@@ -287,3 +287,5 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
+# Uploaded files (FileStorage:RootPath in development)
+src/FluffyPancake.API/media/

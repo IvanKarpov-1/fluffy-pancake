@@ -4,6 +4,7 @@ using FluffyPancake.Application.Abstractions.Files;
 using FluffyPancake.Application.Abstractions.Posts;
 using FluffyPancake.Domain.Entities.Identity;
 using FluffyPancake.Infrastructure.Auth;
+using FluffyPancake.Infrastructure.Files;
 using FluffyPancake.Infrastructure.Persistence;
 using FluffyPancake.Infrastructure.Persistence.Queries;
 using FluffyPancake.Infrastructure.Persistence.Repositories;
@@ -48,6 +49,12 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<ITokenService, TokenService>();
+
+        services.AddOptionsWithValidateOnStart<FileStorageOptions>()
+            .BindConfiguration(FileStorageOptions.Section)
+            .ValidateDataAnnotations();
+
+        services.AddScoped<IFileStorage, LocalFileStorage>();
 
         return services;
     }

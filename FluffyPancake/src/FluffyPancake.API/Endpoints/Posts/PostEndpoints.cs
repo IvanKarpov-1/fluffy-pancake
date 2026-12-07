@@ -1,3 +1,4 @@
+using FluffyPancake.API.Authorization;
 using FluffyPancake.API.Extensions;
 using FluffyPancake.Application.Features.Posts;
 using FluffyPancake.Application.Features.Posts.DTOs;
@@ -12,8 +13,6 @@ namespace FluffyPancake.API.Endpoints.Posts;
 
 public static class PostEndpoints
 {
-    public const string AdminPolicy = "posts-admin";
-
     public static IEndpointRouteBuilder RegisterPostEndpoints(this IEndpointRouteBuilder app)
     {
         var posts = app.MapGroup("api/posts").WithTags("Posts");
@@ -28,7 +27,7 @@ public static class PostEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Writes: one group per kind, admin only. Adding a kind = one more line here.
-        var admin = posts.MapGroup("").RequireAuthorization(AdminPolicy);
+        var admin = posts.MapGroup("").RequireAuthorization(Policies.Admin);
         admin.MapKind<PostWritingService, PostWriting, PostWritingRequest>("writings");
         admin.MapKind<PostPhotographService, PostPhotograph, PostPhotographRequest>("photographs");
 
