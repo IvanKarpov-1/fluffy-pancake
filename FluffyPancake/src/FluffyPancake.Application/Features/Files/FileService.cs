@@ -1,61 +1,46 @@
-using System.Diagnostics;
 using FluffyPancake.Application.Abstractions;
 using FluffyPancake.Application.Abstractions.Files;
-using FluffyPancake.Application.Features.Files.DTOs;
 using FluffyPancake.Domain.Common;
 using FluffyPancake.Domain.Entities.Files;
 
 namespace FluffyPancake.Application.Features.Files;
 
 public sealed class FileService(
-    IFileStorage fileStorage,
-    IFileRepository fileRepository,
     IUnitOfWork unitOfWork,
-    TimeProvider time
+    IFileStorage fileStorage,
+    IFileRepository fileRepository
 ) : IFileService
 {
-    private const int NameMaxLength = 255;
-
-    public async Task<Result<FileResponse>> UploadAsync(FileUpload file, CancellationToken ct = default)
+    /// <summary>
+    /// Hard delete: the row first, then the bytes on disk. If the disk step fails, the leftover files are
+    /// unreferenced and harmless; the other order could leave a row pointing at files that are gone.
+    /// </summary>
+    public async Task<Result> DeleteAsync(Guid id, CancellationToken ct = default)
     {
-        var validation = await FileValidator.ValidateAsync(file, ct);
-        if (validation is Errors errors) return errors;
-        if (validation is not DetectedFileType type) throw new UnreachableException("Result has no value.");
+        var file = await fileRepository.GetByIdAsync(id, ct);
+        if (file is null) return (Errors)FileErrors.NotFound;
+        if (await fileRepository.IsInUseAsync(id, ct)) return (Errors)FileErrors.InUse;
 
-        var storedName = Guid.NewGuid().ToString();
-        var path = await fileStorage.SaveAsync(file.FileStream, storedName, type.Extension, ct);
+        var stored = StoredPaths(file).ToList();
 
-        var entity = new FileBase
-        {
-            Path = path,
-            Name = DisplayName(file.FileName, storedName + type.Extension),
-            Extension = type.Extension,
-            ContentType = type.ContentType,
-            Size = file.Size,
-            CreatedAt = time.GetUtcNow().UtcDateTime,
-        };
+        fileRepository.Remove(file);
+        await unitOfWork.SaveChangesAsync(ct);
 
-        fileRepository.Add(entity);
+        foreach (var (path, visibility) in stored)
+            await fileStorage.DeleteAsync(path, visibility, CancellationToken.None);
 
-        try
-        {
-            await unitOfWork.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            // Don't leave a file on disk that no row points to.
-            await fileStorage.DeleteAsync(path, CancellationToken.None);
-            throw;
-        }
-
-        return new FileResponse(entity.Id, fileStorage.GetPublicUrl(path), entity.Name);
+        return Result.Ok();
     }
 
-    /// <summary>The client's file name, used for display only. Never part of the stored path.</summary>
-    private static string DisplayName(string clientFileName, string fallback)
+    /// <summary>Every file on disk that belongs to the entity. Add a case when a new file type stores more than one.</summary>
+    private static IEnumerable<(string Path, FileVisibility Visibility)> StoredPaths(FileBase file) => file switch
     {
-        var name = Path.GetFileName(clientFileName).Trim();
-        if (string.IsNullOrEmpty(name)) return fallback;
-        return name.Length <= NameMaxLength ? name : name[..NameMaxLength];
-    }
+        // The original is private (it keeps its metadata); the variants are public.
+        Photo photo => photo.Variants
+            .Select(v => (v.Path, FileVisibility.Public))
+            .Prepend((photo.Path, FileVisibility.Private)),
+
+        // Plain files (rows from before photos existed) were stored publicly.
+        _ => [(file.Path, FileVisibility.Public)],
+    };
 }

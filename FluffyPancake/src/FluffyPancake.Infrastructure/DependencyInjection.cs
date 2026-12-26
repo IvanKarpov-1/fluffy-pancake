@@ -55,6 +55,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations();
 
         services.AddScoped<IFileStorage, LocalFileStorage>();
+        services.AddScoped<IPhotoProcessor, PhotoProcessor>();
 
         return services;
     }

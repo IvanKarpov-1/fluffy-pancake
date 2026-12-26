@@ -8,7 +8,10 @@ public sealed class FileConfiguration : IEntityTypeConfiguration<FileBase>
 {
     public void Configure(EntityTypeBuilder<FileBase> builder)
     {
-        builder.ToTable("Files");
+        builder.HasDiscriminator<string>("Kind")
+            .HasValue<FileBase>("file")
+            .HasValue<Photo>("photo");
+        
         builder.HasKey(f => f.Id);
 
         builder.Property(f => f.Path).HasMaxLength(1024).IsRequired();

@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<PostPhotographService>();
 
         services.AddScoped<IFileService, FileService>();
+        services.AddScoped<IPhotoService, PhotoService>();
 
         return services;
     }

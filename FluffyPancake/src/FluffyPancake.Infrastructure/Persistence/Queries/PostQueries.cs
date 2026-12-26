@@ -1,3 +1,4 @@
+using FluffyPancake.Application.Abstractions.Files;
 using FluffyPancake.Application.Abstractions.Posts;
 using FluffyPancake.Application.Features.Posts;
 using FluffyPancake.Application.Features.Posts.DTOs;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FluffyPancake.Infrastructure.Persistence.Queries;
 
-public sealed class PostQueries(AppDbContext db) : IPostQueries
+public sealed class PostQueries(AppDbContext db, IFileStorage storage) : IPostQueries
 {
     public async Task<IReadOnlyList<PostResponse>> GetFeedAsync(
         PostKind? kind, int skip, int take, CancellationToken ct = default)
@@ -22,13 +23,13 @@ public sealed class PostQueries(AppDbContext db) : IPostQueries
             .Take(take)
             .ToListAsync(ct);
 
-        return posts.Select(p => p.ToResponse()).ToList();
+        return posts.Select(p => p.ToResponse(storage)).ToList();
     }
 
     public async Task<PostResponse?> GetByNumberAsync(int number, CancellationToken ct = default)
     {
         var post = await WithKindData().FirstOrDefaultAsync(p => p.Number == number, ct);
-        return post?.ToResponse();
+        return post?.ToResponse(storage);
     }
 
     /// <summary>
@@ -37,5 +38,6 @@ public sealed class PostQueries(AppDbContext db) : IPostQueries
     /// </summary>
     private IQueryable<PostBase> WithKindData() => db.Posts
         .AsNoTracking()
-        .Include(p => ((PostPhotograph)p).Image);
+        .Include(p => ((PostPhotograph)p).Image)
+        .ThenInclude(i => i.Variants);
 }

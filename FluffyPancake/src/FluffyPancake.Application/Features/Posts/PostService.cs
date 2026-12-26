@@ -1,4 +1,5 @@
 using FluffyPancake.Application.Abstractions;
+using FluffyPancake.Application.Abstractions.Files;
 using FluffyPancake.Application.Abstractions.Posts;
 using FluffyPancake.Application.Features.Posts.DTOs;
 using FluffyPancake.Domain.Common;
@@ -14,7 +15,8 @@ namespace FluffyPancake.Application.Features.Posts;
 public abstract class PostService<TPost, TRequest>(
     IPostRepository posts,
     IUnitOfWork unitOfWork,
-    TimeProvider time
+    TimeProvider time,
+    IFileStorage storage
 )
     where TPost : PostBase
     where TRequest : PostRequest
@@ -34,7 +36,7 @@ public abstract class PostService<TPost, TRequest>(
         posts.Add(post);
         await unitOfWork.SaveChangesAsync(ct);
 
-        return post.ToResponse();
+        return post.ToResponse(storage);
     }
 
     public async Task<Result<PostResponse>> UpdateAsync(int number, TRequest request, CancellationToken ct = default)
@@ -51,7 +53,7 @@ public abstract class PostService<TPost, TRequest>(
         post.UpdatedAt = Now;
         await unitOfWork.SaveChangesAsync(ct);
 
-        return post.ToResponse();
+        return post.ToResponse(storage);
     }
 
     public async Task<Result> DeleteAsync(int number, CancellationToken ct = default)

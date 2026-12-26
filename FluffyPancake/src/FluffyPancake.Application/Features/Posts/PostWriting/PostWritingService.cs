@@ -1,12 +1,17 @@
 using FluffyPancake.Application.Abstractions;
+using FluffyPancake.Application.Abstractions.Files;
 using FluffyPancake.Application.Abstractions.Posts;
 using FluffyPancake.Application.Features.Posts.DTOs;
 using FluffyPancake.Domain.Common;
 
 namespace FluffyPancake.Application.Features.Posts.PostWriting;
 
-public sealed class PostWritingService(IPostRepository posts, IUnitOfWork unitOfWork, TimeProvider time)
-    : PostService<Domain.Entities.Posts.PostWriting, PostWritingRequest>(posts, unitOfWork, time)
+public sealed class PostWritingService(
+    IPostRepository posts,
+    IUnitOfWork unitOfWork,
+    TimeProvider time,
+    IFileStorage storage
+) : PostService<Domain.Entities.Posts.PostWriting, PostWritingRequest>(posts, unitOfWork, time, storage)
 {
     private const int WordsPerMinute = 200;
 
