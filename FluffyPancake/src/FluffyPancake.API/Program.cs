@@ -79,7 +79,7 @@ app.UseHttpsRedirection();
 
 // Uploaded files. Names are GUIDs and never change, so browsers may cache them for a year.
 var fileStorage = app.Services.GetRequiredService<IOptions<FileStorageOptions>>().Value;
-var mediaRoot = Path.GetFullPath(fileStorage.RootPath);
+var mediaRoot = Path.GetFullPath(fileStorage.PublicRootPath);
 Directory.CreateDirectory(mediaRoot);
 app.UseStaticFiles(new StaticFileOptions
 {

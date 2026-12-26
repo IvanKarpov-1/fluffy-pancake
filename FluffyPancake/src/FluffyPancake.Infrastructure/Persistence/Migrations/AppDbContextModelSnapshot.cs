@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207182755_UpdateFiles";
+    public override string LastMigrationId => "20261209192752_AddPhotoVariants";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -52,6 +52,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDeleted")
                     .HasColumnType("boolean");
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(5)
+                    .HasColumnType("character varying(5)");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(255)
@@ -71,6 +76,51 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Files");
+
+                b.HasDiscriminator<string>("Kind").HasValue("file");
+
+                b.UseTphMappingStrategy();
+            });
+
+        modelBuilder.Entity("FluffyPancake.Domain.Entities.Files.PhotoVariant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Height")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("Path")
+                    .IsRequired()
+                    .HasMaxLength(1024)
+                    .HasColumnType("character varying(1024)");
+
+                b.Property<Guid>("PhotoId")
+                    .HasColumnType("uuid");
+
+                b.Property<long>("Size")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("Width")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PhotoId", "Kind")
+                    .IsUnique();
+
+                b.ToTable("PhotoVariants");
             });
 
         modelBuilder.Entity("FluffyPancake.Domain.Entities.Identity.ApplicationUser", b =>
@@ -329,6 +379,22 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("FluffyPancake.Domain.Entities.Files.Photo", b =>
+            {
+                b.HasBaseType("FluffyPancake.Domain.Entities.Files.FileBase");
+
+                b.Property<int>("Height")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("TakenAt")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<int>("Width")
+                    .HasColumnType("integer");
+
+                b.HasDiscriminator().HasValue("photo");
+            });
+
         modelBuilder.Entity("FluffyPancake.Domain.Entities.Posts.PostPhotograph", b =>
             {
                 b.HasBaseType("FluffyPancake.Domain.Entities.Posts.PostBase");
@@ -360,6 +426,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.HasDiscriminator().HasValue("Writing");
+            });
+
+        modelBuilder.Entity("FluffyPancake.Domain.Entities.Files.PhotoVariant", b =>
+            {
+                b.HasOne("FluffyPancake.Domain.Entities.Files.Photo", null)
+                    .WithMany("Variants")
+                    .HasForeignKey("PhotoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -415,13 +490,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("FluffyPancake.Domain.Entities.Posts.PostPhotograph", b =>
             {
-                b.HasOne("FluffyPancake.Domain.Entities.Files.FileBase", "Image")
+                b.HasOne("FluffyPancake.Domain.Entities.Files.Photo", "Image")
                     .WithMany()
                     .HasForeignKey("ImageId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Image");
+            });
+
+        modelBuilder.Entity("FluffyPancake.Domain.Entities.Files.Photo", b =>
+            {
+                b.Navigation("Variants");
             });
 #pragma warning restore 612, 618
     }

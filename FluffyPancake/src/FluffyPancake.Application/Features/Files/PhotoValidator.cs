@@ -10,9 +10,18 @@ public sealed record DetectedFileType(string Extension, string ContentType);
 /// Checks size and detects the real file type by its signature (magic bytes).
 /// The client's file name and content type are ignored: both are trivial to fake.
 /// </summary>
-public static class FileValidator
+public static class PhotoValidator
 {
     public const long MaxFileSize = 50 * 1024 * 1024;
+    
+    /// <summary>Files per upload request. Together with <see cref="MaxFileSize"/> this caps the request body.</summary>
+    public const int MaxFiles = 50;
+
+    /// <summary>
+    /// Width × height cap, checked from the header before decoding. A small file can still decode into a huge
+    /// image (a "decompression bomb"); 100 MP is above any current camera and about 400 MB once decoded.
+    /// </summary>
+    public const long MaxPixels = 100_000_000;
 
     private sealed record FileType(DetectedFileType Detected, byte[] Signature);
 

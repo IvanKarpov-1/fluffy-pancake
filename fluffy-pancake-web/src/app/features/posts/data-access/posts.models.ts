@@ -16,9 +16,28 @@ export interface PostWriting extends PostBase {
   readingTimeMinutes: number;
 }
 
+/** One stored size of a photo. */
+export interface PhotoVariant {
+  url: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Public versions of a photo. `width`/`height` are the original's (as displayed): use them for the aspect ratio.
+ * `thumbnail` is a centre crop, so its aspect ratio can differ from `display`.
+ */
+export interface Photo {
+  id: string;
+  width: number;
+  height: number;
+  display: PhotoVariant;
+  thumbnail: PhotoVariant;
+}
+
 export interface PostPhotograph extends PostBase {
   kind: 'photograph';
-  imagePath: string;
+  image: Photo;
   takenAt: string | null;
   location: string | null;
 }

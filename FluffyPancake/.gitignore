@@ -287,5 +287,9 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
-# Uploaded files (FileStorage:RootPath in development)
+# Uploaded files (FileStorage:PublicRootPath / PrivateRootPath in development)
 src/FluffyPancake.API/media/
+src/FluffyPancake.API/media-private/
+
+# SixLabors license key
+sixlabors.lic

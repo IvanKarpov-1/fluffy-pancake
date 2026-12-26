@@ -14,25 +14,54 @@ public static class FileEndpoint
 
     public static IEndpointRouteBuilder RegisterFileEndpoints(this IEndpointRouteBuilder app)
     {
-        var files = app.MapGroup("api/files").WithTags("Files");
-
-        files.MapPost("/", Upload)
+        var files = app.MapGroup("api/files")
+            .WithTags("Files")
             .RequireAuthorization(Policies.Admin)
-            .DisableAntiforgery() // JWT in a header, no cookies: nothing for antiforgery to protect.
-            // Kestrel's default body limit (~28.6 MB) is below FileValidator.MaxFileSize, so raise it for this route only.
-            .WithMetadata(new RequestSizeLimitAttribute(FileValidator.MaxFileSize + MultipartOverhead))
-            .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        // Uploads: one route per file type, because size limits are route metadata and each type
+        // validates and answers differently. Adding a type = one more MapPost with its own limits.
+        files.MapPost("/photos", UploadPhotos)
+            .DisableAntiforgery() // JWT in a header, no cookies: nothing for antiforgery to protect.
+            .WithMetadata(new RequestSizeLimitAttribute(PhotoValidator.MaxFileSize * PhotoValidator.MaxFiles + MultipartOverhead))
+            .WithMetadata(new RequestFormLimitsAttribute { MultipartBodyLengthLimit = PhotoValidator.MaxFileSize })
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        // Everything else is type-agnostic: every file is a row in the Files table.
+        files.MapDelete("/{id:guid}", Delete)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         return app;
     }
 
-    private static async Task<Results<Ok<FileResponse>, ProblemHttpResult>> Upload(
-        IFormFile file, IFileService service, CancellationToken ct)
+    private static async Task<Results<NoContent, ProblemHttpResult>> Delete(
+        Guid id, IFileService service, CancellationToken ct)
+        => (await service.DeleteAsync(id, ct)).ToHttp();
+
+    private static async Task<Results<Ok<IReadOnlyList<FileResponse>>, ProblemHttpResult>> UploadPhotos(
+        IFormFileCollection files, IPhotoService service, CancellationToken ct)
     {
-        await using var stream = file.OpenReadStream();
-        var upload = new FileUpload(stream, file.FileName, file.Length);
-        return (await service.UploadAsync(upload, ct)).ToHttp();
+        var streams = new List<Stream>(files.Count);
+
+        try
+        {
+            var uploads = files.Select(file =>
+            {
+                var stream = file.OpenReadStream();
+                streams.Add(stream);
+                return new FileUpload(stream, file.FileName, file.Length);
+            }).ToList();
+
+            return (await service.UploadManyAsync(uploads, ct)).ToHttp();
+        }
+        finally
+        {
+            foreach (var stream in streams)
+            {
+                await stream.DisposeAsync();
+            }
+        }
     }
 }

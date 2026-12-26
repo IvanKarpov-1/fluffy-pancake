@@ -1,5 +1,7 @@
 <figure class="flex flex-col gap-2">
-  <img [ngSrc]="post().imagePath" [alt]="post().title" loading="lazy" class="w-full object-cover" fill=""/>
+  @let thumbnail = post().image.thumbnail;
+  <img [ngSrc]="thumbnail.url" [width]="thumbnail.width" [height]="thumbnail.height" [alt]="post().title"
+       loading="lazy" class="h-auto w-full"/>
   <figcaption class="flex items-baseline gap-3 text-sm">
     <code class="opacity-70">#{{ post().number }}</code>
     <span class="font-semibold">{{ post().title }}</span>
