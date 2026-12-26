@@ -29,6 +29,17 @@ Here you will see the `secrets.example.txt` file. This file shows you how to ini
 
 In the `.API` directory execute commands from the txt file with your values for the DB connection and admins email and password.
 
+### SixLabors ImageSharp license
+
+Photo processing uses [SixLabors.ImageSharp](https://github.com/SixLabors/ImageSharp) 4, which checks for a license key when `FluffyPancake.Infrastructure` is built. Without a key, a Debug build only warns, but a Release build (`dotnet publish`, Docker, CI) fails.
+
+The library is under the Six Labors Split License: Apache 2.0 for open-source projects, non-profits and companies or individuals with under 1M USD annual gross revenue; a commercial license otherwise ([pricing](https://sixlabors.com/pricing/)). Get your key from Six Labors, then provide it in one of two ways:
+
+- **File (local development):** save it as `sixlabors.lic` in `FluffyPancake/src/FluffyPancake.Infrastructure/`. The build searches that project's folder for the file.
+- **Property (CI, Docker):** pass the key itself as the `SixLaborsLicenseKey` MSBuild property, e.g. `dotnet publish -p:SixLaborsLicenseKey="<key>"`, or set an environment variable with that name. When it is set, the file is not used.
+
+`sixlabors.lic` is in `.gitignore`. Never commit the key.
+
 Next, still in the `.API` directory, apply all migrations to the database:
 
 ```
